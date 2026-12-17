@@ -37,14 +37,18 @@
 }
 .wall {
     position: absolute;
-    inset: -25% -12%;
+    inset: -12vw 0 auto;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 1.2vw;
+    grid-auto-flow: column;
+    grid-auto-columns: max(14vw, 14vh);
+    justify-content: center;
+    align-items: start;
+    gap: 1vw;
     transform: rotate(-12deg);
+    transform-origin: center calc(50vh + 12vw);
 }
-.wall > div { display: flex; flex-direction: column; gap: 1.2vw }
-.wall > div:nth-child(even) { margin-top: -12vw }
+.wall > div { display: flex; flex-direction: column; gap: 1vw; padding-bottom: 1vw }
+.wall > div:nth-child(even) { margin-top: -10vw }
 .wall img {
     width: 100%;
     aspect-ratio: 2/3;
@@ -55,13 +59,11 @@
 }
 .wall img.lit { opacity: .58 }
 @media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
-    .wall > div { animation: drift var(--motion-duration) ease-in-out infinite alternate }
-    .wall > div:nth-child(even) { animation-direction: alternate-reverse }
+    .wall > div { animation: drift 160s linear infinite }
     .surround[data-paused=true] .wall > div { animation-play-state: paused }
 }
 @keyframes drift {
-    from { transform: translateY(-.25vw) }
-    to { transform: translateY(0) }
+    to { transform: translateY(-50%) }
 }
 @media (max-width: 640px) {
     .wall { display: none }
@@ -86,7 +88,7 @@
     min-height: 0;
     background: transparent;
     transition-property: transform, opacity;
-    transition-duration: var(--motion-duration);
+    transition-duration: calc(var(--motion-duration) * 1.6);
     transition-timing-function: cubic-bezier(.23,1,.32,1), ease;
 }
 .covers img {

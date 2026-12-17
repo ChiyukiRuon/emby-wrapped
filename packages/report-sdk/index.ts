@@ -21,3 +21,11 @@ export type Snapshot = {
     previous?: Pick<Summary, 'seconds' | 'users'>
     covers?: Record<string, string>
 }
+
+export type ReportMessage = {
+    snapshot: Snapshot
+    draft: boolean
+    serverReportUrl?: string
+}
+
+export type ReportProps = ReportMessage & { switchReport?: () => void }

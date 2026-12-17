@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Activity, CalendarDays, ChartNoAxesColumn, ChevronRight, Clock3, Film, MonitorPlay, Play, Share2, Sparkles, Trophy, Users } from 'lucide-react'
-import type { Snapshot } from '../../packages/report-sdk/index.ts'
+import type { ReportProps } from '../../packages/report-sdk/index.ts'
+import { featuredWorks } from '../../packages/statistics/index.ts'
 import type { Rank, Summary } from '../../packages/statistics/index.ts'
 import { Backdrop, Detail, Reel, Surround } from './artwork.tsx'
 import type { Artwork } from './artwork.tsx'
@@ -38,7 +39,7 @@ function Timeline({ report, art, focus }: Interactive) {
     return <section className="timeline">
         <Backdrop src={art.src(favorite)}/>
         <div className="row">
-            <h2><ChartNoAxesColumn/>观影日历</h2>
+            <h2><ChartNoAxesColumn/>观看日历</h2>
             {report.scope === 'server' && <button onClick={() => {
                 setUsers(!users)
                 setSelected(undefined)
@@ -97,7 +98,19 @@ function Ranking({ report, art, focus }: Interactive) {
     </section>
 }
 
-export function Report({ snapshot, draft }: { snapshot: Snapshot, draft: boolean }) {
+function ReportSwitch({ snapshot, switchReport, serverReportUrl }: ReportProps) {
+    if (!switchReport) return null
+    const title = snapshot.report.scope === 'server' ? '查看我的个人年度报告' : '查看服务器年度报告'
+    const label = <>{title}<ChevronRight aria-hidden="true"/></>
+    if (!serverReportUrl) return <button className="reportLink" onClick={switchReport}>{label}</button>
+    return <a className="reportLink" href={serverReportUrl} onClick={event => {
+        event.preventDefault()
+        switchReport()
+    }}>{label}</a>
+}
+
+export function Report(props: ReportProps) {
+    const { snapshot, draft } = props
     const { report: r, year, created, timeZone } = snapshot
     const personal = r.scope === 'personal'
     const [poster, setPoster] = useState(false)
@@ -118,6 +131,7 @@ export function Report({ snapshot, draft }: { snapshot: Snapshot, draft: boolean
     const annual = [...r.movies.duration, ...r.series.duration, ...r.movies.audience, ...r.series.audience]
         .sort((a, b) => b.seconds - a.seconds)
     const gallery = [...new Map(annual.filter(w => art.src(w)).map(w => [w.cover, w])).values()]
+    const wall = [...new Set(featuredWorks(r).map(art.src).filter(src => src !== undefined))]
     const current = index % (gallery.length || 1)
     const main = gallery[current]
     const highlighted = [main, monthly, ranked, gallery[1], gallery[2]][page] ?? main
@@ -126,7 +140,7 @@ export function Report({ snapshot, draft }: { snapshot: Snapshot, draft: boolean
         if (stopped || page !== 0 || gallery.length < 2) return
         const timer = window.setInterval(() => {
             if (!document.hidden) setIndex(i => (i + 1) % gallery.length)
-        }, 5500)
+        }, 3500)
         return () => window.clearInterval(timer)
     }, [stopped, page, gallery.length])
     useEffect(() => {
@@ -141,9 +155,12 @@ export function Report({ snapshot, draft }: { snapshot: Snapshot, draft: boolean
         document.addEventListener('error', handle, true)
         return () => document.removeEventListener('error', handle, true)
     }, [prefix])
-    if (!r.plays) return <div className="empty"><Film/><h2>这一年没有找到有效的观影记录</h2><p>当前报告只统计电影和剧集。</p></div>
+    if (!r.plays) return <div className="empty">
+        <Film/><h2>这一年没有找到有效的观看记录</h2><p>当前报告只统计电影和剧集。</p>
+        <ReportSwitch {...props}/>
+    </div>
     const hour = r.peakHour
-    const mood = hour < 6 ? '午夜放映员' : hour < 12 ? '晨间观影家' : hour < 18 ? '午后漫游者' : '夜场常客'
+    const mood = hour < 6 ? '午夜放映员' : hour < 12 ? '晨间观看家' : hour < 18 ? '午后漫游者' : '夜场常客'
     const overview = <section className={'hero' + (main ? ' illustrated' : '')}>
         <Backdrop src={art.src(main)}/>
         <div className="heroCopy">
@@ -160,17 +177,17 @@ export function Report({ snapshot, draft }: { snapshot: Snapshot, draft: boolean
         </div>
         {main && <Reel items={gallery} art={art} index={current} select={setIndex} paused={paused} pause={pause}/>}
         <div className="metrics">
-            <div><CalendarDays/><span>观影天数</span><b>{r.activeDays} <small>天</small></b></div>
+            <div><CalendarDays/><span>观看天数</span><b>{r.activeDays} <small>天</small></b></div>
             <div><Play/><span>播放次数</span><b>{r.plays.toLocaleString()} <small>次</small></b></div>
             <div><Film/><span>电影与剧集</span><b>{r.works} <small>部</small></b></div>
-            <div>{personal ? <Sparkles/> : <Users/>}<span>{personal ? '最长连续观影' : '活跃账号'}</span>
+            <div>{personal ? <Sparkles/> : <Users/>}<span>{personal ? '最长连续观看' : '活跃账号'}</span>
                 <b>{personal ? r.longest : r.users} <small>{personal ? '天' : '个'}</small></b>
             </div>
         </div>
     </section>
     const hours = <section className="habits">
         <Backdrop src={art.src(gallery[1] ?? main)}/>
-        <h2><Clock3/>观影时段</h2>
+        <h2><Clock3/>观看时段</h2>
         <p className="insight">{personal && <b>{mood} · </b>}最常在 <b>{hour} 时</b> 开始播放</p>
         <div className="hours">{r.hours.map((value, i) =>
             <span key={i} title={i + ' 时 · ' + value + ' 次'}
@@ -185,18 +202,19 @@ export function Report({ snapshot, draft }: { snapshot: Snapshot, draft: boolean
             <li key={name} style={{ animationDelay: 100 + i * 55 + 'ms' }}><span>{name}</span><small>{n} 次</small></li>)}</ol>
         <small>转码占比 {r.transcodeRate === null ? '暂无数据' : (r.transcodeRate * 100).toFixed(1) + '%'} · 未知方式 {r.unknown} 次</small>
         <footer>
-            <p>{year} 年 · 有效记录从 {calendar(r.from!)} 到 {calendar(r.through!)} · {snapshot.complete ? '管理员已确认全年覆盖' : '完整性待确认'}</p>
-            <p>{({ demo: '演示数据', export: '导出数据', plugin: 'Playback Reporting' })[snapshot.source]} · {timeZone} · {new Date(created).toLocaleString('zh-CN', { timeZone })} 生成</p>
+            <p>统计范围: {year} {calendar(r.from!)} 至 {calendar(r.through!)}</p>
             <p>按播放开始时间统计电影与剧集，续播另计。{r.inferred} 条记录按标题归并剧集，{r.missing} 条无法归类，仅计入总量。</p>
+            <ReportSwitch {...props}/>
         </footer>
     </section>
     return <>
-        {main && <Surround current={art.src(highlighted) ?? art.src(main)!} images={gallery.map(w => art.src(w)!)} paused={stopped || page !== 0}/>}
+        {wall.length > 0 && <Surround current={art.src(highlighted) ?? wall[0]} images={wall}
+            paused={stopped || page !== 0 || gallery.length < 2}/>}
         <Pages onPage={setPage} chapters={[
             { title: '年度总览', content: overview },
-            { title: '观影日历', content: <Timeline report={r} art={art} focus={setMonthly}/> },
+            { title: '观看日历', content: <Timeline report={r} art={art} focus={setMonthly}/> },
             { title: '年度片单', content: <Ranking report={r} art={art} focus={setRanked}/> },
-            { title: '观影时段', content: hours },
+            { title: '观看时段', content: hours },
             { title: '播放设备', content: playback }
         ]}/>
         {detail && <Detail selection={detail} server={!personal} src={art.src(detail.item)} close={() => setDetail(undefined)}/>}

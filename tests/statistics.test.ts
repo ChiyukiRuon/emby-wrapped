@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { normalize, decodeRows } from '../packages/playback-reporting/index.ts'
-import { aggregate } from '../packages/statistics/index.ts'
+import { aggregate, featuredWorks } from '../packages/statistics/index.ts'
 import { openArchive } from '../apps/server/archive.ts'
 
 const record = {
@@ -56,6 +56,19 @@ test('按账号和系列去重，两种榜单独立，未知转码不进入分�
     assert.equal(personal.get('two')?.seconds, 60)
     assert.equal(server.first, undefined)
     assert.equal(server.peakHour, 23)
+})
+
+test('背景补充最多 12 部当前账号的作品，不改变榜单，也兼容旧快照', () => {
+    const { plays } = normalize(Array.from({ length: 24 }, (_, i) => ({
+        ...record, item_id: String(i + 1), item_type: 'Movie', item_name: '电影' + i,
+        user_id: i === 0 ? 'other' : 'one', play_time: 1000 - i
+    })), 'UTC')
+    const report = aggregate(plays).personal.get('one')!
+    assert.equal(report.movies.duration.length, 5)
+    assert.equal(report.background.length, 12)
+    assert.equal(new Set(featuredWorks(report).map(work => work.mediaId)).size, 17)
+    assert(!featuredWorks(report).some(work => work.mediaId === '1'))
+    assert.equal(new Set(featuredWorks({ ...report, background: undefined }).map(work => work.mediaId)).size, 5)
 })
 
 test('发布原子切换，空数据或无草稿发布不会破坏历史报告', async t => {

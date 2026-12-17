@@ -12,6 +12,8 @@ type Settings = {
     pending?: { year: number, publishAt: string }
 }
 
+type AdminCatalog = Catalog & { banner: { enabled: boolean, days: number } }
+
 define([], () => function (view) {
     function localInput(date: Date) {
         return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
@@ -36,10 +38,12 @@ define([], () => function (view) {
     const save = find<HTMLButtonElement>('[data-schedule] [type=submit]')
     const cancel = find<HTMLButtonElement>('[data-cancel]')
     const refresh = find<HTMLButtonElement>('[data-refresh]')
+    const bannerEnabled = find<HTMLInputElement>('[data-banner-enabled]')
+    const bannerDays = find<HTMLInputElement>('[data-banner-days]')
     const status = find('[role=status]')
     const error = find('[role=alert]')
     find('[data-zone]').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone
-    let catalog: Catalog | undefined
+    let catalog: AdminCatalog | undefined
     let settings: Settings | undefined
     let busy = false
 
@@ -112,16 +116,17 @@ define([], () => function (view) {
         cancel.hidden = !pending
     }
 
-    async function update(message = '', operation?: () => Promise<unknown>) {
+    async function update(message = '', operation?: () => Promise<unknown>, feedback = status) {
         if (busy) return
         busy = true
         error.textContent = ''
+        if (bannerEnabled) find('[data-banner-status]').textContent = ''
         status.textContent = operation ? '正在处理，请稍候…' : '正在读取设置…'
         const disabled = Array.from(controls, control => control.disabled)
         controls.forEach(control => { control.disabled = true })
         try {
             await operation?.()
-            const next = await request<Catalog>('catalog')
+            const next = await request<AdminCatalog>('catalog')
             if (!next.admin) throw new Error('仅管理员可以管理报告')
             const plan = await request<Settings>('schedule')
             const selected = Number(year.value) || next.currentYear
@@ -134,7 +139,14 @@ define([], () => function (view) {
             controls.forEach(control => { control.disabled = false })
             renderYear()
             renderSchedule(plan)
-            status.textContent = message
+            if (bannerEnabled && next.banner) {
+                bannerEnabled.checked = next.banner.enabled
+                bannerDays.value = String(next.banner.days)
+                bannerDays.disabled = !bannerEnabled.checked
+                find('[data-banner-hint]').hidden = !bannerEnabled.checked || 'wrappedBannerLoaded' in window
+            }
+            status.textContent = ''
+            feedback.textContent = message
         } catch (e) {
             if (catalog) controls.forEach((control, i) => { control.disabled = disabled[i] })
             refresh.disabled = false
@@ -189,6 +201,19 @@ define([], () => function (view) {
     publish.addEventListener('click', () => {
         if (!confirm('发布 ' + year.value + ' 年报告？这会替换该年已发布版本，用户将能看到自己的报告。')) return
         update('已发布 ' + year.value + ' 年报告', () => request(year.value + '/publish', {}))
+    })
+    find('[data-banner]')?.addEventListener('input', () => {
+        if (!bannerEnabled.checked && !bannerDays.validity.valid && catalog) {
+            bannerDays.value = String(catalog.banner.days)
+        }
+        bannerDays.disabled = !bannerEnabled.checked
+        find('[data-banner-hint]').hidden = !bannerEnabled.checked || 'wrappedBannerLoaded' in window
+        find('[data-banner-status]').textContent = ''
+    })
+    find('[data-banner]')?.addEventListener('submit', event => {
+        event.preventDefault()
+        const body = { enabled: bannerEnabled.checked, days: Number(bannerDays.value) }
+        update('已保存横幅设置', () => request('banner', body), find('[data-banner-status]'))
     })
     find('[data-schedule]').addEventListener('submit', event => {
         event.preventDefault()

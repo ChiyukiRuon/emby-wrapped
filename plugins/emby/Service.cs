@@ -39,6 +39,22 @@ public sealed class WrappedSchedule
 [Authenticated]
 public sealed class WrappedCatalog { }
 
+[Route("/Wrapped/banner.js", "GET")]
+[Authenticated(AllowNullThrowIfInvalid = true)]
+public sealed class WrappedBannerScript { }
+
+[Route("/Wrapped/banner", "GET")]
+[Authenticated]
+public sealed class WrappedBanner { }
+
+[Route("/Wrapped/banner", "POST")]
+[Authenticated(Roles = "admin")]
+public sealed class WrappedBannerSettings
+{
+    public bool Enabled { get; set; }
+    public int Days { get; set; }
+}
+
 [Route("/Wrapped/{Year}/pack", "GET")]
 [Authenticated]
 public sealed class WrappedPack
@@ -143,6 +159,32 @@ public sealed class WrappedService : IService, IRequiresRequest
     public object Get(WrappedIndex request) => Page();
     public object Get(PersonalPage request) => Page(request.Year);
     public object Get(ServerPage request) => Page(request.Year, true);
+    public object Get(WrappedBannerScript request) =>
+        Result(Encoding.UTF8.GetBytes(Storage.Resource("banner.js")), "application/javascript; charset=utf-8");
+
+    public object Get(WrappedBanner request)
+    {
+        if (Current() == null) return Error(401, "请先登录");
+        var now = DateTimeOffset.UtcNow;
+        var banner = publication.ActiveBanner(now);
+        return banner == null ? Json(new { }) : Json(new
+        {
+            banner.Year, remainingMs = (banner.ExpiresAt - now).TotalMilliseconds
+        });
+    }
+
+    public object Post(WrappedBannerSettings request)
+    {
+        if (Current()?.Admin != true) return Error(403, "仅管理员可设置首页横幅");
+        if (!Publication.Writer.Wait(0)) return Error(409, "另一项管理操作正在进行，请稍后重试");
+        try
+        {
+            publication.SaveBanner(request.Enabled, request.Days);
+            return Json(new { ok = true });
+        }
+        catch (InvalidDataException e) { return Error(400, e.Message); }
+        finally { Publication.Writer.Release(); }
+    }
 
     private object Settings()
     {
@@ -186,7 +228,8 @@ public sealed class WrappedService : IService, IRequiresRequest
         {
             viewer.Name, viewer.Admin, demo = false, currentYear = DateTime.Now.Year,
             published = archive.Years(false), drafts = viewer.Admin ? archive.Years(true) : Array.Empty<int>(),
-            packages = viewer.Admin ? packages.List().ToArray() : null
+            packages = viewer.Admin ? packages.List().ToArray() : null,
+            banner = viewer.Admin ? publication.BannerSettings() : null
         });
     }
 
@@ -252,7 +295,7 @@ public sealed class WrappedService : IService, IRequiresRequest
                     await archive.Generate(year, plays, request.Complete && year < DateTime.Now.Year, timeZone, source.Cover, cancel);
                     break;
                 case "publish":
-                    publication.Publish(year);
+                    publication.Publish(year, DateTimeOffset.UtcNow, Request.Logger);
                     break;
                 default: return Error(400, "不支持的操作");
             }

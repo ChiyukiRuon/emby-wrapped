@@ -64,6 +64,21 @@
                 </div>
             </section>
             <section>
+                <h3>首页横幅</h3>
+                <form data-banner>
+                    <label class="wrapCheck"><input type="checkbox" data-banner-enabled disabled /> 在 Emby Web 首页展示当年的个人报告入口</label>
+                    <p>从实际发布时起计时。重新发布当年报告会重新计时，发布往年报告不影响横幅。</p>
+                    <div class="wrapRow">
+                        <label style="max-width:10em">展示天数
+                            <input is="emby-input" type="number" min="1" max="365" step="1" required data-banner-days disabled />
+                        </label>
+                        <button is="emby-button" type="submit" class="raised button-submit" disabled>保存横幅设置</button>
+                    </div>
+                    <p data-banner-hint hidden>此页面未加载横幅脚本。请强制刷新 Emby Web，若仍未加载，请检查安装目录写权限或反向代理配置。</p>
+                    <p data-banner-status aria-live="polite"></p>
+                </form>
+            </section>
+            <section>
                 <h3>定时发布</h3>
                 <form data-schedule>
                     <p data-status></p>

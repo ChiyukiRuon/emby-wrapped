@@ -15,15 +15,20 @@ export function Backdrop({ src }: { src?: string }) {
 }
 
 export function Surround({ current, images, paused }: { current: string, images: string[], paused: boolean }) {
+    // Interleave the two sides so the most visible columns show different works.
+    const columns = [0, 2, 4, 6, 1, 3, 5, 7]
+    const stride = columns.length % images.length === 0 ? 3 : columns.length
     return createPortal(<div aria-hidden="true" className="surround" data-paused={paused}>
         <Backdrop src={current}/>
         {images.length >= 4 && <div className="wall">
-            {Array.from({ length: 6 }, (_, column) => <div key={column}>
-                {Array.from({ length: 6 }, (_, row) => {
-                    const src = images[(column * 3 + row) % images.length]
-                    return <img key={row} src={src} alt="" className={src === current ? 'lit' : ''}/>
-                })}
-            </div>)}
+            {columns.map(column => {
+                const strip = Array.from({ length: 6 }, (_, row) => images[(row * stride + column) % images.length])
+                // The second copy meets the first at exactly half the track height.
+                return <div key={column}>
+                    {[...strip, ...strip].map((src, i) =>
+                        <img key={i} src={src} alt="" className={src === current ? 'lit' : ''}/>)}
+                </div>
+            })}
         </div>}
     </div>, document.body)
 }

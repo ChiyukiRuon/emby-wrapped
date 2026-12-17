@@ -76,6 +76,24 @@ try {
         await page.screenshot({ path: 'run/view-' + width + '.png', fullPage: true })
         const hasCovers = await page.locator('.covers').count() > 0
         if (hasCovers) {
+            const wall = page.locator('.wall')
+            if (!mobile && await wall.count()) {
+                assert(await wall.evaluate(el => {
+                    const images = [...el.querySelectorAll('img')]
+                    const sources = new Set(images.map(img => img.src))
+                    const tracks = [...el.querySelectorAll<HTMLElement>(':scope > div')]
+                    return tracks.length === 8 && sources.size >= document.querySelectorAll('.covers img').length &&
+                        tracks.every(track => {
+                            const style = getComputedStyle(track)
+                            const posters = [...track.querySelectorAll('img')]
+                            const half = posters.length / 2
+                            return style.animationDirection === 'normal' && style.animationTimingFunction === 'linear' &&
+                                style.animationIterationCount === 'infinite' &&
+                                Math.abs(posters[half].offsetTop - track.offsetHeight / 2) <= 1 &&
+                                posters.slice(0, half).every((img, i) => img.src === posters[i + half].src)
+                        })
+                }))
+            }
             if (mobile) await click('暂停封面')
             if (!mobile) await page.setViewportSize({ width: 1920, height: 1080 })
             const proportional = await page.locator('.covers img').evaluateAll(async (images: HTMLImageElement[]) => {
@@ -100,6 +118,8 @@ try {
                 await page.waitForFunction(src => document.querySelector('.covers .front img')?.getAttribute('src') !== src,
                     first, { timeout: 8500 })
                 await click('暂停封面')
+                assert(await wall.locator('> div').evaluateAll(tracks =>
+                    tracks.every(track => getComputedStyle(track).animationPlayState === 'paused')))
             }
             const expected = await page.locator('.covers .right img').getAttribute('src')
             await page.locator('.covers .right').click()
@@ -126,17 +146,17 @@ try {
                 await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
             }
             await swipe(610, 260)
-            await chapter('观影日历')
+            await chapter('观看日历')
             await swipe(260, 610)
         } else {
             await page.mouse.move(500, 430)
             for (const dy of [120, 65, 32, 15, 5]) await page.mouse.wheel(0, dy)
-            await chapter('观影日历')
+            await chapter('观看日历')
             await page.mouse.wheel(0, -120)
         }
         await chapter('年度总览')
         await page.keyboard.press('PageDown')
-        await chapter('观影日历')
+        await chapter('观看日历')
         assert(await page.locator('.bars span').evaluateAll(bars =>
             bars.every(bar => getComputedStyle(bar).animationName !== 'none') &&
             getComputedStyle(bars[0]).animationDelay !== getComputedStyle(bars[1]).animationDelay))
@@ -144,10 +164,18 @@ try {
         await click('下一页')
         await chapter('年度片单')
         await page.keyboard.press('ArrowDown')
-        await chapter('观影时段')
+        await chapter('观看时段')
         await page.keyboard.press('End')
         await chapter('播放设备')
         assert.equal(await page.locator('.pager button:not(.steps button)').count(), 0)
+        await click('查看服务器年度报告')
+        await page.locator('.private').waitFor()
+        assert.equal(await page.getByText('查看服务器年度报告').count(), 0)
+        await click('跳到播放设备')
+        await chapter('播放设备')
+        await click('查看我的个人年度报告')
+        await page.getByText('分享年度海报').waitFor()
+        assert.equal(await page.getByText('查看我的个人年度报告').count(), 0)
         await click('跳到年度总览')
         await chapter('年度总览')
         await click('服务器年度')
@@ -166,8 +194,8 @@ try {
             assert.equal(await page.locator('.ranking .backdrop img').getAttribute('src'), src)
         }
         await click('关闭详情')
-        await click('跳到观影日历')
-        await chapter('观影日历')
+        await click('跳到观看日历')
+        await chapter('观看日历')
         await click('看活跃账号')
         await page.locator('.bars button').first().click()
         await page.locator('.favorite').click()
@@ -206,7 +234,7 @@ try {
             assert(await list.evaluate(el => el.scrollTop > 0))
             await list.evaluate(el => { el.scrollTop = el.scrollHeight })
             await page.keyboard.press('PageDown')
-            assert.equal(await list.getAttribute('aria-label'), '观影时段')
+            assert.equal(await list.getAttribute('aria-label'), '观看时段')
         }
         await page.goto(origin + '/2024')
         await page.getByText('2024 年报告尚未发布').waitFor()

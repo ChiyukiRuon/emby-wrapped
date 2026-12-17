@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { Snapshot } from '../../packages/report-sdk/index.ts'
+import type { ReportProps } from '../../packages/report-sdk/index.ts'
 import { App } from '../portal/app.tsx'
 import { apiBase, reportRoute } from '../portal/routes.ts'
 import '../portal/styles.css'
@@ -81,10 +81,13 @@ async function api<T>(route: string, body?: object): Promise<T> {
     return data
 }
 
-function AnnualReport({ snapshot, draft }: { snapshot: Snapshot, draft: boolean }) {
+function AnnualReport({ switchReport, ...message }: ReportProps) {
+    const { snapshot } = message
     const [source, setSource] = useState('')
     const sent = useRef(false)
+    const navigation = useRef<MessagePort | null>(null)
     const [error, setError] = useState('')
+    useEffect(() => () => navigation.current?.close(), [])
     useEffect(() => {
         let cancelled = false
         api<{ html: string }>(snapshot.year + '/pack').then(({ html }) => {
@@ -101,7 +104,18 @@ function AnnualReport({ snapshot, draft }: { snapshot: Snapshot, draft: boolean 
             // Opaque sandbox origins require "*". Never resend after a frame navigation.
             if (sent.current) return
             sent.current = true
-            event.currentTarget.contentWindow?.postMessage({ snapshot, draft }, '*')
+            const ports: MessagePort[] = []
+            if (switchReport) {
+                // Give this frame a single action without granting top-level navigation.
+                const { port1, port2 } = new MessageChannel()
+                navigation.current = port1
+                port1.onmessage = () => {
+                    port1.close()
+                    switchReport()
+                }
+                ports.push(port2)
+            }
+            event.currentTarget.contentWindow?.postMessage(message, '*', ports)
         }}/>
 }
 

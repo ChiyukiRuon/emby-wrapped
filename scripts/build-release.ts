@@ -52,9 +52,11 @@ const html = Buffer.from('<!doctype html><html lang="zh-CN"><meta charset="utf-8
 if (portal) {
     const dir = 'plugins/emby/obj/portal/'
     mkdirSync(dir, { recursive: true })
-    const menu = 'apps/plugin/menu.ts'
-    const controller = await transformWithEsbuild(readFileSync(menu, 'utf8'), menu, { loader: 'ts', target: 'es2020' })
-    writeFileSync(dir + 'menu.js', controller.code)
+    for (const name of ['menu', 'banner']) {
+        const file = 'apps/plugin/' + name + '.ts'
+        const script = await transformWithEsbuild(readFileSync(file, 'utf8'), file, { loader: 'ts', target: 'es2020' })
+        writeFileSync(dir + name + '.js', script.code)
+    }
     writeFileSync(dir + 'index.html', html)
     writeFileSync(dir + 'public.pem', publicKey.export({ type: 'spki', format: 'pem' }))
 } else {

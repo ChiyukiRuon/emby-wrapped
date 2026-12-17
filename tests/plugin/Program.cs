@@ -21,12 +21,14 @@ var root = Directory.CreateTempSubdirectory("wrapped-test-").FullName;
 try
 {
     foreach (var dto in new[] { typeof(WrappedIndex), typeof(PersonalPage), typeof(ServerPage),
-        typeof(WrappedCatalog), typeof(WrappedPack), typeof(WrappedReport), typeof(WrappedManage), typeof(WrappedSchedule) })
+        typeof(WrappedCatalog), typeof(WrappedPack), typeof(WrappedReport), typeof(WrappedManage), typeof(WrappedSchedule),
+        typeof(WrappedBannerScript), typeof(WrappedBanner), typeof(WrappedBannerSettings) })
     {
         var auth = dto.GetCustomAttributes(typeof(AuthenticatedAttribute), false).Cast<AuthenticatedAttribute>().Single();
         var pageOnly = dto == typeof(WrappedIndex) || dto == typeof(PersonalPage) || dto == typeof(ServerPage);
-        Check(auth.AllowNullThrowIfInvalid == pageOnly);
-        if (dto == typeof(WrappedManage) || dto == typeof(WrappedSchedule)) Check(auth.Roles == "admin");
+        Check(auth.AllowNullThrowIfInvalid == (pageOnly || dto == typeof(WrappedBannerScript)));
+        if (dto == typeof(WrappedManage) || dto == typeof(WrappedSchedule) || dto == typeof(WrappedBannerSettings))
+            Check(auth.Roles == "admin");
     }
     Console.WriteLine("Anonymous HTML entry points and protected plugin API attributes passed");
 
@@ -39,9 +41,21 @@ try
     var controller = pages.Single(page => settings.Contains("__plugin/" + page.Name + "\""));
     Check(controller.Name == "EmbyWrappedAdminJs");
     Check(Storage.Resource(controller.EmbeddedResourcePath).Contains("data-generate"));
-    foreach (var field in new[] { "data-year", "data-install", "data-generate", "data-publish", "data-schedule" })
+    foreach (var field in new[] { "data-year", "data-install", "data-generate", "data-publish", "data-schedule",
+        "data-banner-enabled", "data-banner-days" })
         Check(settings.Contains(field));
     Console.WriteLine("Plugin card, menu, legacy settings link and embedded settings controller passed");
+
+    var index = Path.Combine(root, "index.html");
+    var original = "<head><script defer src=\"../sso/assets/entry.js\"></script></HEAD><body>Emby</body>";
+    File.WriteAllText(index, original);
+    HomeEntry.Install(index);
+    HomeEntry.Install(index);
+    Check(File.ReadAllText(index) == original.Replace("</HEAD>", "<script defer src=\"../emby/Wrapped/banner.js\"></script>\n</HEAD>"));
+    Check(Storage.Resource("banner.js").Contains("Wrapped/banner"));
+    File.WriteAllText(index, "invalid");
+    Reject(() => HomeEntry.Install(index));
+    Check(File.ReadAllText(index) == "invalid");
 
     var releases = new Packages(root, Storage.Resource("public.pem"));
     foreach (var year in new[] { 2024, 2025, 2026 })
@@ -140,6 +154,12 @@ try
     Check(plays.First().MediaId == "12");
     var archive = new Archive(root);
     Task<byte[]?> Image(string mediaId) => Task.FromResult<byte[]?>(Encoding.ASCII.GetBytes(mediaId));
+    var movies = Enumerable.Range(1, 24).Select(i => new Play(new DateTime(2026, 1, 1), id, i.ToString(),
+        true, "电影" + i, 1000 - i, "DirectPlay", "Web", null) { MediaId = i.ToString() });
+    await archive.Generate(2026, movies, false, "UTC", Image, default);
+    var wall = archive.Read(2026, true, id);
+    Check(wall.Report.Movies.Duration.Length == 5 && wall.Report.Background?.Length == 12);
+    Check(wall.Covers!.Count == 17 && wall.Covers.ContainsKey(Storage.Hash(Encoding.ASCII.GetBytes("17"))));
     await archive.Generate(2026, plays, true, "Asia/Shanghai", Image, default);
     Check(archive.Years(false).Length == 0);
     var server = archive.Read(2026, true, null);
@@ -189,10 +209,33 @@ try
     restarted.PublishDue(at.AddDays(1));
     Check(archive.Read(2026, false, null).Report.Seconds == 100);
     publication.Save(2026, at, now);
-    publication.Publish(2026);
+    Check(publication.ActiveBanner(at.AddMinutes(1)) == null);
+    publication.Publish(2026, now);
     Check(publication.Pending() == null);
     Check(archive.Read(2026, false, null).Report.Seconds == 470);
     Console.WriteLine("Scheduling, rescheduling, cancellation, restart and manual publishing passed");
+
+    Check(restarted.BannerSettings() == new BannerSettings(true, 7));
+    Check(restarted.ActiveBanner(now) == new ActiveBanner(2026, now.AddDays(7)));
+    Check(restarted.ActiveBanner(now.AddDays(7)) == null);
+    Reject(() => publication.SaveBanner(true, 0));
+    Reject(() => publication.SaveBanner(true, 366));
+    publication.SaveBanner(false, 1);
+    Check(restarted.ActiveBanner(now) == null);
+    publication.SaveBanner(true, 1);
+    Check(restarted.ActiveBanner(now.AddHours(23)) != null);
+    Check(restarted.ActiveBanner(now.AddDays(1)) == null);
+    await archive.Generate(2026, plays, false, "UTC", Image, default);
+    var due = now.AddHours(2);
+    publication.Save(2026, due, now);
+    Check(restarted.ActiveBanner(due) == new ActiveBanner(2026, now.AddDays(1)));
+    restarted.PublishDue(due.AddMinutes(5));
+    var expected = new ActiveBanner(2026, due.AddMinutes(5).AddDays(1));
+    Check(publication.ActiveBanner(due.AddHours(1)) == expected);
+    await archive.Generate(2025, plays.Select(p => p with { Date = p.Date.AddYears(-1) }), true, "UTC", Image, default);
+    new Publication(root, archive, releases).Publish(2025, due.AddHours(1));
+    Check(publication.ActiveBanner(due.AddHours(1)) == expected);
+    Console.WriteLine("Home script installation, banner settings, publication timing and expiry passed");
 
     if (args.Contains("--verify-export"))
     {

@@ -152,6 +152,20 @@ li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 
 .hours span { background: var(--accent); flex: 1; height: 40px; border-radius: 4px }
 footer { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 12px }
 footer p { margin: 4px 0 }
+.reportLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 40px;
+    scroll-margin-bottom: var(--pager-height);
+    padding: 0;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.reportLink:hover { color: var(--accent); background: transparent; text-decoration: underline; text-underline-offset: 4px }
+.reportLink svg { width: 16px; height: 16px }
 dialog { padding: 14px; max-width: 94vw }
 dialog::backdrop { background: #101010db }
 canvas { display: block; width: min(78vw,48vh); margin-bottom: 16px; border-radius: 12px }
@@ -184,6 +198,8 @@ canvas { display: block; width: min(78vw,48vh); margin-bottom: 16px; border-radi
     .metrics { padding-top: 12px }
     .heroCopy { padding-top: 20px; padding-bottom: clamp(40px, 13cqh, 70px) }
     .chapter li { min-height: 40px }
+    .chapter .playback ol { margin-block: 6px }
+    .chapter .playback li { min-height: 36px }
     .chapter footer { margin-top: 6px; padding-top: 6px; line-height: 1.4 }
     .chapter section:not(.hero) { padding-top: 14px }
 }

@@ -4,7 +4,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <LangVersion>latest</LangVersion>
         <Nullable>enable</Nullable>
-        <Version>1.1.0</Version>
+        <Version>1.2.0</Version>
     </PropertyGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Emby.Wrapped.Tests" />
@@ -13,5 +13,6 @@
         <EmbeddedResource Include="obj/portal/public.pem" LogicalName="public.pem" />
         <EmbeddedResource Include="menu.html" LogicalName="Emby.Wrapped.menu.html" />
         <EmbeddedResource Include="obj/portal/menu.js" LogicalName="Emby.Wrapped.menu.js" />
+        <EmbeddedResource Include="obj/portal/banner.js" LogicalName="banner.js" />
     </ItemGroup>
 </Project>

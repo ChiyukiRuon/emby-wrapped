@@ -93,7 +93,7 @@ export function summarize(input: Play[], scope: Scope) {
         }
     }
     const known = plays.length - unknown
-    return {
+    const report = {
         scope, seconds, plays: plays.length, users: users.size, activeDays: days.size, longest,
         from: plays.at(0)?.date, through: plays.at(-1)?.date,
         first: scope === 'personal' ? plays.at(0)?.title : undefined,
@@ -101,19 +101,24 @@ export function summarize(input: Play[], scope: Scope) {
         months: months.map(m => ({
             seconds: m.seconds, users: m.users.size, favorite: byDuration(m.works).at(0)
         })),
+        background: [] as Rank[],
         hours, peakHour: peak(hours), busiest, unknown,
         clients: [...clients].sort((a, b) => b[1] - a[1]).slice(0, 5),
         transcodeRate: known ? transcodes / known : null
     }
+    const featured = new Set(featuredWorks(report).map(work => work.mediaId))
+    report.background = annual.filter(work => work.mediaId && !featured.has(work.mediaId)).slice(0, 12)
+    return report
 }
 
-export type Summary = ReturnType<typeof summarize>
+export type Summary = Omit<ReturnType<typeof summarize>, 'background'> & { background?: Rank[] }
 
 export function featuredWorks(report: Summary): Rank[] {
     return [
         ...report.movies.duration, ...report.series.duration,
         ...report.movies.audience, ...report.series.audience,
-        ...report.months.flatMap(m => m.favorite ? [m.favorite] : [])
+        ...report.months.flatMap(m => m.favorite ? [m.favorite] : []),
+        ...(report.background ?? [])
     ]
 }
 

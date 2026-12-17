@@ -6,17 +6,24 @@ using MediaBrowser.Model.Logging;
 namespace Emby.Wrapped;
 
 internal sealed record Schedule(int Year, DateTimeOffset PublishAt);
+internal sealed record BannerSettings(bool Enabled, int Days);
+internal sealed record BannerPublication(int Year, DateTimeOffset PublishedAt);
+internal sealed record ActiveBanner(int Year, DateTimeOffset ExpiresAt);
 
 internal sealed class Publication
 {
     internal static readonly SemaphoreSlim Writer = new(1, 1);
     private readonly string path;
+    private readonly string bannerPath;
+    private readonly string settingsPath;
     private readonly Archive archive;
     private readonly Packages packages;
 
     internal Publication(string root, Archive archive, Packages packages)
     {
         path = Path.Combine(root, "schedule.json");
+        bannerPath = Path.Combine(root, "banner-publication.json");
+        settingsPath = Path.Combine(root, "banner.json");
         this.archive = archive;
         this.packages = packages;
     }
@@ -38,15 +45,48 @@ internal sealed class Publication
 
     internal void Cancel() => File.Delete(path);
 
-    internal void Publish(int year)
+    internal BannerSettings BannerSettings() => File.Exists(settingsPath)
+        ? JsonSerializer.Deserialize<BannerSettings>(File.ReadAllBytes(settingsPath), Storage.Json)!
+        : new(true, 7);
+
+    internal void SaveBanner(bool enabled, int days)
+    {
+        if (days is < 1 or > 365) throw new InvalidDataException("展示天数应为 1 至 365 的整数");
+        Storage.Replace(settingsPath, JsonSerializer.SerializeToUtf8Bytes(new BannerSettings(enabled, days), Storage.Json));
+    }
+
+    internal ActiveBanner? ActiveBanner(DateTimeOffset now)
+    {
+        var settings = BannerSettings();
+        if (!settings.Enabled || !File.Exists(bannerPath)) return null;
+        var banner = JsonSerializer.Deserialize<BannerPublication>(File.ReadAllBytes(bannerPath), Storage.Json);
+        if (banner == null || now < banner.PublishedAt) return null;
+        var expiresAt = banner.PublishedAt.AddDays(settings.Days);
+        if (now >= expiresAt) return null;
+        return archive.Years(false).Contains(banner.Year) && packages.List().Any(p => p.Year == banner.Year && p.Active)
+            ? new(banner.Year, expiresAt) : null;
+    }
+
+    internal void Publish(int year, DateTimeOffset now, ILogger? logger = null)
     {
         var scheduled = Pending()?.Year == year;
         packages.Load(year);
         archive.Publish(year);
         if (scheduled) Cancel();
+        if (year != now.LocalDateTime.Year) return;
+        try
+        {
+            var banner = new BannerPublication(year, now.ToUniversalTime());
+            Storage.Replace(bannerPath, JsonSerializer.SerializeToUtf8Bytes(banner, Storage.Json));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Publishing has already consumed the draft. Retrying would report a missing draft.
+            logger?.ErrorException("年度报告已发布，但无法更新首页横幅", e);
+        }
     }
 
-    internal void PublishDue(DateTimeOffset now)
+    internal void PublishDue(DateTimeOffset now, ILogger? logger = null)
     {
         if (!Writer.Wait(0)) return;
         try
@@ -55,7 +95,7 @@ internal sealed class Publication
             if (plan == null || plan.PublishAt > now) return;
             // A restart between the archive rename and schedule cleanup must not republish.
             if (!archive.Years(true).Contains(plan.Year)) Cancel();
-            else Publish(plan.Year);
+            else Publish(plan.Year, now, logger);
         }
         finally { Writer.Release(); }
     }
@@ -78,7 +118,7 @@ public sealed class PublicationTimer : IServerEntryPoint, IDisposable
     {
         timer = new Timer(_ =>
         {
-            try { publication.PublishDue(DateTimeOffset.UtcNow); }
+            try { publication.PublishDue(DateTimeOffset.UtcNow, logger); }
             catch (Exception e) { logger.ErrorException("年度报告定时发布失败，将自动重试", e); }
         }, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
     }

@@ -23,10 +23,12 @@ internal sealed record Month(long Seconds, int Users, Rank? Favorite);
 internal sealed record Totals(long Seconds, int Users);
 internal sealed record Summary(string Scope, long Seconds, int Plays, int Users, int ActiveDays, int Longest,
     string? From, string? Through, string? First, int Works, int Missing, int Inferred, Boards Movies, Boards Series,
-    Month[] Months, int[] Hours, int PeakHour, object Busiest, int Unknown, object[][] Clients, double? TranscodeRate)
+    Month[] Months, int[] Hours, int PeakHour, object Busiest, int Unknown, object[][] Clients, double? TranscodeRate,
+    Rank[]? Background = null)
 {
     internal IEnumerable<Rank> Featured() => Movies.Duration.Concat(Movies.Audience).Concat(Series.Duration)
-        .Concat(Series.Audience).Concat(Months.Select(m => m.Favorite).OfType<Rank>());
+        .Concat(Series.Audience).Concat(Months.Select(m => m.Favorite).OfType<Rank>())
+        .Concat(Background ?? Array.Empty<Rank>());
 
     private static Rank[] RankWorks(IEnumerable<Play> plays) => plays.Where(p => p.Key != null)
         .GroupBy(p => p.Key).Select(group =>
@@ -66,7 +68,7 @@ internal sealed record Summary(string Scope, long Seconds, int Plays, int Users,
         var months = plays.ToLookup(p => p.Date.Month);
         var clients = plays.GroupBy(p => p.Client).OrderByDescending(g => g.Count()).Take(5)
             .Select(g => new object[] { g.Key, g.Count() }).ToArray();
-        return new(server ? "server" : "personal", plays.Sum(p => p.Seconds), plays.Length,
+        var report = new Summary(server ? "server" : "personal", plays.Sum(p => p.Seconds), plays.Length,
             plays.Select(p => p.User).Distinct().Count(), days.Length, longest,
             plays.FirstOrDefault()?.Date.ToString("s"), plays.LastOrDefault()?.Date.ToString("s"),
             server ? null : plays.FirstOrDefault()?.Title, ranks.Length, plays.Count(p => p.Key == null),
@@ -76,5 +78,8 @@ internal sealed record Summary(string Scope, long Seconds, int Plays, int Users,
             hours, Array.IndexOf(hours, hours.Max()),
             new { day = days.Length == 0 ? "" : busiest.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), busiest.Seconds },
             unknown, clients, plays.Length == unknown ? null : (double)transcodes / (plays.Length - unknown));
+        var featured = report.Featured().Select(work => work.MediaId).ToHashSet();
+        var background = ranks.Where(work => work.MediaId != null && !featured.Contains(work.MediaId)).Take(12).ToArray();
+        return report with { Background = background };
     }
 }

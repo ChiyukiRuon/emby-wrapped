@@ -2,13 +2,13 @@
 import { useEffect, useState } from 'react'
 import type { ComponentType } from 'react'
 import { Aperture, ChevronDown, Clapperboard, LogOut, Server, Settings2, UserRound, X } from 'lucide-react'
-import type { Catalog, Snapshot } from '../../packages/report-sdk/index.ts'
+import type { Catalog, ReportProps, Snapshot } from '../../packages/report-sdk/index.ts'
 import type { Scope } from '../../packages/statistics/index.ts'
 import { reportPath, reportRoute } from './routes.ts'
 
 type Portal = {
     api: <T>(route: string, body?: object) => Promise<T>
-    Report: ComponentType<{ snapshot: Snapshot, draft: boolean }>
+    Report: ComponentType<ReportProps>
 }
 
 // The standalone preview has its own controls. Strip them from the embedded report at build time.
@@ -147,13 +147,23 @@ export function App({ api, Report }: Portal) {
         </form>
     </main>
 
+    const otherScope = scope === 'personal' ? 'server' : 'personal'
+    const otherUrl = plugin && catalog.admin
+        ? reportPath(true, reportRoute(true).base, year, otherScope) + (draft ? '?draft=1' : '')
+        : undefined
+    function switchReport() {
+        if (otherUrl) history.pushState(null, '', otherUrl)
+        setScope(otherScope)
+    }
     const content = <>
         {error && <p role="alert">{error}</p>}
         {draft && available && <p className="notice">草稿预览 · 仅管理员可见</p>}
         {!available ? <div className="empty"><Clapperboard/><h2>{year} 年报告{draft ? '草稿不存在' : '尚未发布'}</h2>
             {!plugin && catalog.admin && <button className="primary" onClick={() => setManage(true)}>管理报告</button>}
         </div> : snapshot && snapshot.year === year && snapshot.report.scope === scope ?
-            <Report key={year + scope + snapshot.created + draft} snapshot={snapshot} draft={draft}/> :
+            <Report key={year + scope + snapshot.created + draft} snapshot={snapshot} draft={draft}
+                serverReportUrl={otherScope === 'server' ? otherUrl : undefined}
+                switchReport={catalog.admin ? switchReport : undefined}/> :
             !error && <div className="empty">正在加载报告…</div>}
     </>
     if (plugin) return <main className="plugin">{content}</main>
