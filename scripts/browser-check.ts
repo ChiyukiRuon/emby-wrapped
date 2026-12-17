@@ -36,24 +36,37 @@ try {
             const content = (await page.locator('.chapter:not([inert])').boundingBox())!
             const story = (await page.locator('.story').boundingBox())!
             const pager = (await page.locator('.pager').boundingBox())!
+            const steps = (await page.locator('.steps').boundingBox())!
+            const turn = (await page.locator('.turn').boundingBox())!
             assert(Math.abs(stage.x * 2 + stage.width - viewport.width) < 1)
             assert(Math.abs(content.width - stage.width) < 1 && Math.abs(content.height - stage.height) < 1)
-            const available = story.height - pager.height
+            assert(Math.abs(pager.y + pager.height - stage.y - stage.height) < 1)
+            assert(turn.y + turn.height <= steps.y)
+            for (const control of [steps, turn]) {
+                assert(Math.abs(control.x + control.width / 2 - stage.x - stage.width / 2) < 1)
+            }
+            assert.equal(await page.locator('.pager').innerText(), '')
             if (mobile && viewport.width < viewport.height) {
-                assert(Math.abs(stage.width - story.width) < 1 && Math.abs(stage.height - available) < 1)
+                assert(Math.abs(stage.width - story.width) < 1 && Math.abs(stage.height - story.height) < 1)
             } else {
                 assert(Math.abs(stage.width - stage.height * 9 / 16) < 1)
-                assert(Math.abs(stage.width - Math.min(story.width, available * 9 / 16)) < 1)
+                assert(Math.abs(stage.width - Math.min(story.width, story.height * 9 / 16)) < 1)
             }
             return stage
         }
         const initial = await checkLayout()
         if (!mobile) {
+            const step = page.locator('.steps button').nth(1)
+            const box = (await step.boundingBox())!
+            await step.hover()
+            assert(await step.evaluate(el => el.matches(':hover')))
+            await page.mouse.move(box.x + box.width / 2, box.y - 2)
+            assert(!await step.evaluate(el => el.matches(':hover')))
             const title = page.locator('.hero h1')
             const originalHeight = (await title.boundingBox())!.height
             await page.setViewportSize({ width: 2560, height: 1440 })
             const large = await checkLayout()
-            assert(large.width > initial.width * 2)
+            assert(large.width > initial.width)
             assert(Math.abs((await title.boundingBox())!.height / originalHeight - large.width / initial.width) < 0.01)
             await page.setViewportSize({ width: 500, height: 1200 })
             await checkLayout()
@@ -124,13 +137,18 @@ try {
         await chapter('年度总览')
         await page.keyboard.press('PageDown')
         await chapter('观影日历')
+        assert(await page.locator('.bars span').evaluateAll(bars =>
+            bars.every(bar => getComputedStyle(bar).animationName !== 'none') &&
+            getComputedStyle(bars[0]).animationDelay !== getComputedStyle(bars[1]).animationDelay))
+        assert.equal(await page.locator('.time').evaluate(el => getComputedStyle(el).animationName), 'none')
         await click('下一页')
         await chapter('年度片单')
         await page.keyboard.press('ArrowDown')
         await chapter('观影时段')
         await page.keyboard.press('End')
         await chapter('播放设备')
-        await click('回到首页')
+        assert.equal(await page.locator('.pager button:not(.steps button)').count(), 0)
+        await click('跳到年度总览')
         await chapter('年度总览')
         await click('服务器年度')
         await page.locator('.private').waitFor()
@@ -148,7 +166,7 @@ try {
             assert.equal(await page.locator('.ranking .backdrop img').getAttribute('src'), src)
         }
         await click('关闭详情')
-        await click('上一页')
+        await click('跳到观影日历')
         await chapter('观影日历')
         await click('看活跃账号')
         await page.locator('.bars button').first().click()
@@ -178,6 +196,8 @@ try {
             await checkLayout()
             const list = page.locator('.chapter:not([inert])')
             assert.equal(await list.evaluate(el => getComputedStyle(el).transitionDuration), '0s')
+            assert(await page.locator('.ranking li, .turn svg').evaluateAll(elements =>
+                elements.every(el => getComputedStyle(el).animationName === 'none')))
             // A short portrait viewport can still require scrolling within a chapter.
             await page.setViewportSize({ width: 320, height: 400 })
             await checkLayout()

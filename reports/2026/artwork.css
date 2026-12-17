@@ -6,7 +6,7 @@
     overflow: hidden;
     pointer-events: none;
     isolation: isolate;
-    background: #0b0b15;
+    background: var(--bg);
 }
 .chapter section:has(.backdrop) { isolation: isolate; position: relative; overflow: hidden }
 .backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none }
@@ -17,7 +17,7 @@
     opacity: .65;
     filter: blur(12px);
     transform: scale(1.14);
-    transition: opacity 250ms ease;
+    transition: opacity var(--motion-duration) ease;
 }
 @starting-style {
     .backdrop img { opacity: 0 }
@@ -26,14 +26,14 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(165deg,#100e1de0,#141024a8 50%,#0f0e1ee8);
+    background: linear-gradient(165deg,#1e1e1ef0,#1e1e1eb8 50%,#1e1e1e99);
 }
 .surround .backdrop img { filter: blur(34px); opacity: .38 }
 .surround::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at center,#100d1b40 15%,#0b0b1694 85%), linear-gradient(#0b0b16ad, transparent 25% 75%, #0b0b16b8);
+    background: radial-gradient(ellipse at center,#1e1e1e40 15%,#1e1e1e94 85%), linear-gradient(#1e1e1ead, transparent 25% 75%, #1e1e1eb8);
 }
 .wall {
     position: absolute;
@@ -51,25 +51,24 @@
     object-fit: cover;
     border-radius: 1vw;
     opacity: .24;
-    transition: opacity 250ms ease;
+    transition: opacity var(--motion-duration) ease;
 }
 .wall img.lit { opacity: .58 }
 @media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
-    .wall > div { animation: drift 32s ease-in-out infinite alternate }
+    .wall > div { animation: drift var(--motion-duration) ease-in-out infinite alternate }
     .wall > div:nth-child(even) { animation-direction: alternate-reverse }
     .surround[data-paused=true] .wall > div { animation-play-state: paused }
 }
 @keyframes drift {
-    from { transform: translateY(-8vw) }
+    from { transform: translateY(-.25vw) }
     to { transform: translateY(0) }
 }
 @media (max-width: 640px) {
     .wall { display: none }
 }
-.chapter .illustrated { background: #171421 }
+.chapter .illustrated { background: var(--bg) }
 .illustrated .heroCopy { padding: clamp(18px, 5cqh, 44px) 6% 0; flex: none }
-.illustrated .backdrop::after { background: linear-gradient(#111020eb, #0e0c1b63 55%, #10101bec) }
-.illustrated .metrics { background: #100f1b8c }
+.illustrated .backdrop::after { background: linear-gradient(#1e1e1ef2, #1e1e1e66 55%, #111a 90%) }
 .illustrated .private { font-size: 13px }
 .reel { flex: 1; display: flex; flex-direction: column; margin: 12px 0 6px }
 .covers {
@@ -86,14 +85,16 @@
     position: absolute;
     min-height: 0;
     background: transparent;
-    transition: transform 250ms cubic-bezier(.23,1,.32,1), opacity 200ms ease;
+    transition-property: transform, opacity;
+    transition-duration: var(--motion-duration);
+    transition-timing-function: cubic-bezier(.23,1,.32,1), ease;
 }
 .covers img {
     max-width: 47cqw;
     max-height: 91cqh;
     border-radius: 10px;
     border: 1px solid #fff3;
-    box-shadow: 0 12px 32px #05030c80;
+    box-shadow: 0 12px 32px #0008;
 }
 .covers .front { z-index: 2 }
 .covers .away { opacity: 0; transform: scale(.7) }
@@ -120,7 +121,7 @@
 }
 .ranking li button.chosen { background: #ffffff13 }
 .ranking li img, .favorite img { width: 30px; height: 45px; object-fit: cover; border-radius: 4px }
-.ranking li small, .favorite small { font-size: 12px; color: #e2dcec }
+.ranking li small, .favorite small { font-size: 12px; color: #e0e0e0 }
 .ranking li b { font-weight: 700 }
 .ranking li svg, .favorite svg { color: var(--accent) }
 .favorite { margin-top: 16px; background: #ffffff10 }
@@ -133,7 +134,7 @@
 .detail img { width: 100%; max-height: 60dvh; object-fit: contain; display: block; margin-bottom: 16px; border-radius: 12px }
 .detail h2 { line-height: 1.4; margin-right: 22px }
 .detail p { font-size: 14px; color: var(--accent); margin: 4px 0 0 }
-.dismiss { position: absolute; top: 8px; right: 8px; width: 40px; color: white; background: #141323d9; border-radius: 50% }
+.dismiss { position: absolute; top: 8px; right: 8px; width: 40px; color: white; background: #1e1e1ed9; border-radius: 50% }
 @container chapter (max-height: 540px) {
     .illustrated h1 { margin-top: 8px }
     .illustrated .time { margin-bottom: 8px }

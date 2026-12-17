@@ -1,8 +1,8 @@
+:root { --motion-duration: 1s }
 body:has(.story) {
     display: grid;
     min-height: 100dvh;
     place-items: center;
-    background: radial-gradient(ellipse at center, #312542, #10101b 72%);
 }
 #root:has(.story) {
     display: grid;
@@ -14,8 +14,8 @@ body:has(.story) {
 main:has(.story) { margin-block: 0; min-height: 0; padding: 16px 0 0; display: flex; flex-direction: column }
 main:has(.story) > :is(.manage, .notice, [role=alert]) { flex: none; margin: 0 0 10px; max-height: 36dvh; overflow: auto }
 .story {
-    --pager-height: 64px;
-    --stage-width: min(100cqw, (100cqh - var(--pager-height)) * 9 / 16);
+    --pager-height: 10cqh;
+    --stage-width: min(100cqw, 100cqh * 9 / 16);
     container-type: size;
     display: flex;
     flex-direction: column;
@@ -45,7 +45,7 @@ main:has(.story) > :is(.manage, .notice, [role=alert]) { flex: none; margin: 0 0
     transform-origin: top left;
     overflow: hidden auto;
     overscroll-behavior: contain;
-    transition: transform 250ms cubic-bezier(0.32, 0.72, 0, 1);
+    transition: transform var(--motion-duration) cubic-bezier(0.32, 0.72, 0, 1);
 }
 .chapter[inert] { z-index: 0 }
 .chapter:not([inert]) { z-index: 1 }
@@ -62,7 +62,7 @@ main:has(.story) > :is(.manage, .notice, [role=alert]) { flex: none; margin: 0 0
     border-radius: 0;
 }
 .chapter section:not(.hero) {
-    background: radial-gradient(ellipse at 100% 0, #52325688, transparent 60%), linear-gradient(120deg,#23213f,#19192b);
+    background: var(--bg);
     padding: 20px 5%;
 }
 .chapter h2 { font-size: 20px; gap: 8px }
@@ -75,74 +75,71 @@ main:has(.story) > :is(.manage, .notice, [role=alert]) { flex: none; margin: 0 0
 .chapter .bars { height: clamp(135px, 36cqh, 300px) }
 .chapter .bars span { max-width: 48px }
 .chapter .hours span { height: clamp(44px, 16cqh, 142px) }
-.pager, .steps, .turn { display: flex; align-items: center }
+.pager, .steps { display: flex; align-items: center }
 .pager {
-    width: min(100%, max(320px, var(--stage-width)));
-    flex: 0 0 var(--pager-height);
-    padding-bottom: env(safe-area-inset-bottom);
-    justify-content: space-between;
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0;
+    height: var(--pager-height);
+    padding-bottom: calc(2cqh + env(safe-area-inset-bottom));
+    flex-direction: column;
+    justify-content: end;
+    gap: 1cqh;
+    pointer-events: none;
 }
-.position { font-size: 12px; color: var(--muted); white-space: nowrap }
-.position b { color: var(--accent); font-size: 14px }
-.position span { margin-left: 14px; display: none }
-.steps { width: 32.5% }
-.steps button { flex: 1; height: 44px; padding: 0 2px }
-.steps button::after { content: ''; width: 100%; height: 4px; background: var(--track); border-radius: 4px }
-.steps button[aria-current]::after { background: var(--accent) }
-.turn { gap: 4px }
-.turn button { border-radius: 24px; background: var(--card); min-height: 44px; font-size: 12px; padding: 0 8px; gap: 4px }
-.turn button:first-child { width: 36px }
-.turn button:last-child { min-width: 78px; color: var(--accent) }
-.turn button:disabled { cursor: default; opacity: .4 }
-.touchHint { display: none }
+.pager button { min-height: 0; padding: 0; pointer-events: auto }
+.steps { width: min(58%, 320px); gap: 6px }
+.steps button { flex: 1; height: clamp(5px, .75cqh, 8px); background: var(--track); border-radius: 4px }
+.steps button[aria-current] { background: var(--accent) }
+.turn { height: 70%; aspect-ratio: 1; border-radius: 50%; color: var(--accent) }
+.turn svg { width: 65%; height: 65% }
 @media (hover: hover) and (pointer: fine) {
-    .steps button:hover::after { background: var(--text) }
-    .turn button:enabled:hover { background: var(--border) }
+    .steps button:hover { background: var(--text) }
 }
 @media (pointer: coarse) {
-    .touchHint { display: inline }
-    .wheelHint { display: none }
+    .steps button { position: relative }
+    .steps button::after { content: ''; position: absolute; inset: -12px 0 }
 }
 .hero {
     position: relative;
     overflow: hidden;
     padding: 0;
-    background: linear-gradient(180deg,#211e3d 0%,#211e3d 29%,transparent 60%),url('../../apps/portal/dusk.svg') left 59% bottom 44px/auto 66% no-repeat,#211e3d;
+    background: linear-gradient(var(--bg) 29%, transparent 56%, #0008 80%),
+        url('../../apps/portal/dusk.svg') 59% bottom/auto 86% no-repeat, #346630;
+    background-blend-mode: normal, luminosity;
     isolation: isolate;
 }
 .heroCopy { padding: clamp(24px, 8cqh, 72px) 6% clamp(68px, 22cqh, 180px); flex: 1; display: flex; flex-direction: column; align-items: start; justify-content: start }
 .eyebrow { display: flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: 1.6px; color: var(--accent); font-weight: 700 }
 .eyebrow span { height: 2px; width: 28px; background: currentColor }
 .time { display: flex; align-items: baseline; gap: 6px; font-size: 16px; margin: 4px 0 18px; font-weight: 600 }
-.time strong { font-size: clamp(38px, 12cqw, 58px); line-height: 1.12; letter-spacing: -.015em; color: #ffbb87 }
+.time strong { font-size: clamp(38px, 12cqw, 58px); line-height: 1.12; letter-spacing: -.015em; color: var(--accent) }
 .time strong + strong { margin-left: 4px }
 .private { height: 46px; margin: 0; font-size: 15px }
 .metrics {
     display: grid;
     grid-template-columns: repeat(4,1fr);
-    background: #17162bc9;
-    backdrop-filter: blur(20px);
-    padding: 18px 0;
-    border-top: 1px solid #ffffff1c;
+    padding: 18px 0 var(--pager-height);
+    text-shadow: 0 1px 4px #000;
 }
 .metrics div { display: block; text-align: center; padding: 0 }
 .metrics div + div { border-left: 1px solid #ffffff25 }
 .metrics svg { display: none }
-.metrics span { color: #d2cee5 }
+.metrics span { color: var(--muted) }
 .metrics b { font-size: 19px; display: block; margin-top: 6px }
-.metrics small { font-weight: 400; color: #d2cee5 }
+.metrics small { font-weight: 400; color: var(--muted) }
 .row { justify-content: space-between }
-.tabs { background: #11111e }
+.tabs { background: var(--bg) }
 .tabs button { min-height: 32px; font-size: 13px }
 .sort { display: flex; margin: 12px 0 -8px; gap: 16px }
 .sort button { padding: 0; min-height: 32px; font-size: 13px }
 .sort [aria-pressed=true] { color: var(--accent) }
 .insight { font-size: 16px; margin: 18px 0; line-height: 1.6 }
-.insight small { display: inline-block; margin-left: 10px; color: var(--accent); background: #ffae8014; padding: 1px 9px; border-radius: 6px }
+.insight small { display: inline-block; margin-left: 10px; color: var(--accent); background: #52b54b1f; padding: 1px 9px; border-radius: 6px }
 .bars { display: flex; height: 166px; gap: 2%; background: repeating-linear-gradient(0deg, #ffffff0b 0 1px, transparent 1px 43px); background-position: 0 -24px }
 .bars button { flex: 1; flex-direction: column; padding: 0; justify-content: end; font-size: 12px; gap: 12px; height: 100% }
-.bars span { display: block; width: 80%; max-width: 30px; border-radius: 7px 7px 2px 2px; background: linear-gradient(#9881d9, #564780) }
-.bars [aria-pressed=true] span, .bars button:hover span { background: linear-gradient(#ffbf85,var(--hot)) }
+.bars span { display: block; width: 80%; max-width: 30px; border-radius: 7px 7px 2px 2px; background: linear-gradient(#638360, #364934) }
+.bars [aria-pressed=true] span, .bars button:hover span { background: var(--accent) }
 .bars [aria-pressed=true] { color: var(--accent) }
 .foot { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--border); overflow-wrap: anywhere }
 ol { list-style: none; padding: 0; margin: 14px 0 }
@@ -156,17 +153,13 @@ li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 
 footer { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 12px }
 footer p { margin: 4px 0 }
 dialog { padding: 14px; max-width: 94vw }
-dialog::backdrop { background: #080818db }
+dialog::backdrop { background: #101010db }
 canvas { display: block; width: min(78vw,48vh); margin-bottom: 16px; border-radius: 12px }
 .metrics span, .metrics small { font-size: 11px; letter-spacing: -.3px }
 .chapter .foot { font-size: 13px }
 .chapter .tabs button { padding-inline: 10px }
-.turn svg { width: 16px }
 @media (min-width: 641px) {
-    .stage { box-shadow: 0 12px 50px #07071252 }
-}
-@media (max-height: 720px) {
-    .story { --pager-height: 50px }
+    .stage { box-shadow: 0 12px 50px #0005 }
 }
 @media (min-width: 560px) and (max-height: 520px) {
     #root:has(header):has(.story) { width: min(96%, 720px) }
@@ -180,15 +173,51 @@ canvas { display: block; width: min(78vw,48vh); margin-bottom: 16px; border-radi
 }
 @media (pointer: coarse) and (aspect-ratio < 1/1) {
     #root:has(.story) { width: 100% }
-    .story { --stage-width: 100%; --pager-height: clamp(60px, 10dvh, 96px) }
+    .story { --stage-width: 100%; --pager-height: calc(76px + env(safe-area-inset-bottom)) }
     .stage { flex: 1; aspect-ratio: auto; border-radius: 22px }
     .chapter { width: 100%; height: 100%; scale: none }
 }
+@container chapter (max-height: 620px) {
+    .chapter section:not(.hero) { padding-bottom: var(--pager-height) }
+}
 @container chapter (max-height: 540px) {
-    .metrics { padding-block: 12px }
+    .metrics { padding-top: 12px }
     .heroCopy { padding-top: 20px; padding-bottom: clamp(40px, 13cqh, 70px) }
     .chapter li { min-height: 40px }
     .chapter footer { margin-top: 6px; padding-top: 6px; line-height: 1.4 }
-    .chapter section:not(.hero) { padding-block: 14px }
-    .hero { background-position: center, left 59% bottom 34px; background-size: auto, auto 58% }
+    .chapter section:not(.hero) { padding-top: 14px }
+}
+
+@keyframes reveal {
+    from { opacity: 0; transform: translateY(12px) }
+}
+@keyframes grow {
+    from { transform: scaleY(0) }
+}
+@keyframes nudge {
+    0%, 45%, 100% { transform: translateY(0) }
+    22% { transform: translateY(15%) }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .chapter:not([inert]) :is(.heroCopy > *, .metrics, .reel, h2, .insight, li, .foot, footer) {
+        animation: reveal var(--motion-duration) cubic-bezier(.2,.75,.25,1) backwards;
+    }
+    .chapter:not([inert]) :is(h1, .insight) { animation-delay: 70ms }
+    .chapter:not([inert]) .time { animation-delay: 140ms }
+    .chapter:not([inert]) :is(.heroCopy > :last-child, .reel) { animation-delay: 210ms }
+    .chapter:not([inert]) :is(.metrics, .foot, footer) { animation-delay: 280ms }
+    .chapter:not([inert]) :is(.bars, .hours) span {
+        animation: grow var(--motion-duration) cubic-bezier(.2,.75,.25,1) backwards;
+    }
+    .bars span { transform-origin: bottom; transition: height var(--motion-duration) ease }
+    .steps button { transition-property: background-color, box-shadow; transition-duration: var(--motion-duration) }
+    .steps button[aria-current] { box-shadow: 0 0 10px #52b54b80 }
+    .turn svg { animation: nudge var(--motion-duration) ease-in-out infinite }
+    .turn:is(:hover, :focus-visible) svg { animation: none }
+    .story :is(.primary, .turn, .favorite, .ranking button) {
+        transition-property: background-color, color, scale;
+        transition-duration: var(--motion-duration);
+    }
+    .story :is(.primary, .turn, .favorite, .ranking button):active { scale: .97 }
+    dialog[open] { animation: reveal var(--motion-duration) ease-out }
 }

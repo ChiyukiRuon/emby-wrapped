@@ -49,7 +49,7 @@ function Timeline({ report, art, focus }: Interactive) {
         <div className="bars">{data.map((value, i) => <button key={i}
             aria-label={(i + 1) + ' 月 ' + fmt(value)} aria-pressed={index === i}
             onClick={() => setSelected(i === selected ? undefined : i)}>
-            <span style={{ height: Math.max(1, value / max * 82) + '%' }}/>
+            <span style={{ height: Math.max(1, value / max * 82) + '%', animationDelay: 100 + i * 25 + 'ms' }}/>
             {i + 1}
         </button>)}</div>
         {favorite && <button className="favorite" onClick={() => art.open(favorite, (index + 1) + ' 月')}>
@@ -81,7 +81,7 @@ function Ranking({ report, art, focus }: Interactive) {
             <button aria-pressed={audience} onClick={() => setAudience(true)}>按观看账号数</button>
             <button aria-pressed={!audience} onClick={() => setAudience(false)}>按累计时长</button>
         </div>}
-        <ol>{list.map((item, i) => <li key={i}>
+        <ol>{list.map((item, i) => <li key={i} style={{ animationDelay: 100 + i * 55 + 'ms' }}>
             <button className={selected === item ? 'chosen' : ''} onFocus={() => setPicked(item)}
                 onPointerEnter={e => { if (e.pointerType === 'mouse') setPicked(item) }}
                 onClick={() => { setPicked(item); art.open({ ...item, movie }) }}>
@@ -174,15 +174,15 @@ export function Report({ snapshot, draft }: { snapshot: Snapshot, draft: boolean
         <p className="insight">{personal && <b>{mood} · </b>}最常在 <b>{hour} 时</b> 开始播放</p>
         <div className="hours">{r.hours.map((value, i) =>
             <span key={i} title={i + ' 时 · ' + value + ' 次'}
-                style={{ opacity: 0.13 + 0.87 * value / r.hours[hour] }}/>)}</div>
+                style={{ opacity: 0.13 + 0.87 * value / r.hours[hour], animationDelay: 100 + i * 14 + 'ms' }}/>)}</div>
         <div className="row"><small>00:00</small><small>06:00</small><small>12:00</small><small>18:00</small><small>24:00</small></div>
         {personal && <p className="foot"><Activity/>{calendar(r.from!)}，从《{r.first}》开始</p>}
     </section>
     const playback = <section className="playback">
         <Backdrop src={art.src(gallery[2] ?? main)}/>
         <h2><MonitorPlay/>播放设备与方式</h2>
-        <ol>{r.clients.map(([name, n]) =>
-            <li key={name}><span>{name}</span><small>{n} 次</small></li>)}</ol>
+        <ol>{r.clients.map(([name, n], i) =>
+            <li key={name} style={{ animationDelay: 100 + i * 55 + 'ms' }}><span>{name}</span><small>{n} 次</small></li>)}</ol>
         <small>转码占比 {r.transcodeRate === null ? '暂无数据' : (r.transcodeRate * 100).toFixed(1) + '%'} · 未知方式 {r.unknown} 次</small>
         <footer>
             <p>{year} 年 · 有效记录从 {calendar(r.from!)} 到 {calendar(r.through!)} · {snapshot.complete ? '管理员已确认全年覆盖' : '完整性待确认'}</p>

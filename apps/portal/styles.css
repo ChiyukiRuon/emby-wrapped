@@ -1,13 +1,12 @@
 :root {
     color-scheme: dark;
-    --bg: #10101b;
-    --card: #1b1b2b;
-    --border: #343346;
-    --text: #fcfaff;
-    --muted: #b0aec6;
-    --accent: #ffac7d;
-    --hot: #ff795f;
-    --track: #494261;
+    --bg: #1e1e1e;
+    --card: #292929;
+    --border: #424242;
+    --text: #fafafa;
+    --muted: #bdbdbd;
+    --accent: #52b54b;
+    --track: #686868;
     font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     color: var(--text);
     font-variant-numeric: tabular-nums;
@@ -58,8 +57,8 @@ option { background: var(--bg) }
 main { padding: 16px 0 }
 section, dialog, form { padding: 18px; background: var(--card); border-radius: 22px; border: 1px solid #ffffff0e }
 h1 { font-size: 22px; margin: 22px 0 0; letter-spacing: 1px; margin-top: 18px }
-.primary { background: linear-gradient(115deg, #ffb475, #ff896c); color: #2a1720; font-weight: 700; min-height: 42px; padding: 0 15px; border-radius: 13px; font-size: 13px }
-.primary:hover { background: #ffbc96; color: #2a1720 }
+.primary { background: var(--accent); color: #101810; font-weight: 700; min-height: 42px; padding: 0 15px; border-radius: 13px; font-size: 13px }
+.primary:hover { background: #70ca68; color: #101810 }
 h2 { margin: 0; font-size: 18px; min-height: 42px }
 h2 svg { width: 22px; height: 22px }
 .manage { flex-wrap: wrap; gap: 15px; margin-bottom: 22px }
@@ -68,7 +67,12 @@ h2 svg { width: 22px; height: 22px }
 .notice, [role=alert] { color: var(--accent) }
 .empty, .login { display: grid; align-content: center; justify-items: center; gap: 20px; min-height: 60vh }
 .empty svg { color: var(--accent); height: 40px; width: 40px }
-.login { min-height: 100svh; width: 100%; background: linear-gradient(#10101b66,#10101bd9),url('./dusk.svg') center/cover }
+.login {
+    min-height: 100svh;
+    width: 100%;
+    background: linear-gradient(#1e1e1e66,#1e1e1ed9), url('./dusk.svg') center/cover, #285025;
+    background-blend-mode: normal, luminosity;
+}
 form { display: grid; width: min(400px,92vw); gap: 20px }
 form h1 { font-size: 22px }
 label { font-size: 14px; color: var(--muted) }

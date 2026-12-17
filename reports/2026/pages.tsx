@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowDown, ArrowUp, RotateCcw } from 'lucide-react'
+import { ArrowDown } from 'lucide-react'
 
 type Chapter = { title: string, content: ReactNode }
 
@@ -126,22 +126,14 @@ export function Pages({ chapters, onPage }: { chapters: Chapter[], onPage: (page
                 style={{ transform: 'translateY(' + Math.sign(i - current) * 100 + '%)' }}>
                 {content}
             </div>)}
-        </div>
-        <div className="pager" role="navigation" aria-label="报告翻页">
-            <div className="position" aria-live="polite" aria-atomic="true">
-                <b>0{current + 1}</b> / 0{chapters.length} <span>{chapters[current].title}</span>
-            </div>
-            <div className="steps">
-                {chapters.map(({ title }, i) => <button key={title} title={title} aria-label={'跳到' + title}
-                    aria-current={i === current ? 'step' : undefined} onClick={() => setCurrent(i)}/>)}
-            </div>
-            <div className="turn">
-                <button aria-label="上一页" disabled={!current} onClick={() => setCurrent(current - 1)}><ArrowUp/></button>
-                {current === last
-                    ? <button aria-label="回到首页" onClick={() => setCurrent(0)}>回到首页<RotateCcw/></button>
-                    : <button aria-label="下一页" onClick={() => setCurrent(current + 1)}>
-                        {current ? '下一页' : <><span className="wheelHint">向下滚动</span><span className="touchHint">上滑翻页</span></>}<ArrowDown/>
-                    </button>}
+            <div className="pager" role="navigation" aria-label="报告翻页">
+                {current < last && <button className="turn" aria-label="下一页" onClick={() => setCurrent(current + 1)}>
+                    <ArrowDown aria-hidden="true"/>
+                </button>}
+                <div className="steps">
+                    {chapters.map(({ title }, i) => <button key={title} title={title} aria-label={'跳到' + title}
+                        aria-current={i === current ? 'step' : undefined} onClick={() => setCurrent(i)}/>)}
+                </div>
             </div>
         </div>
     </article>

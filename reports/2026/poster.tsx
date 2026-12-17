@@ -13,21 +13,26 @@ export function Poster({ snapshot, mood, close }: { snapshot: Snapshot, mood: st
         image.onload = () => {
             const ctx = canvas.current?.getContext('2d')
             if (!ctx) return
-            ctx.fillStyle = '#191830'
+            const theme = getComputedStyle(document.documentElement)
+            ctx.fillStyle = theme.getPropertyValue('--bg')
             ctx.fillRect(0, 0, 900, 1280)
+            ctx.fillStyle = '#346630'
+            ctx.fillRect(0, 0, 900, 500)
+            ctx.globalCompositeOperation = 'luminosity'
             ctx.drawImage(image, 0, 0, 900, 500)
+            ctx.globalCompositeOperation = 'source-over'
             ctx.textAlign = 'center'
-            ctx.fillStyle = '#ffb078'
+            ctx.fillStyle = theme.getPropertyValue('--accent')
             ctx.font = 'bold 35px sans-serif'
             ctx.fillText(year + '   /   EMBY WRAPPED', 450, 597)
-            ctx.fillStyle = '#fff6ee'
+            ctx.fillStyle = theme.getPropertyValue('--text')
             ctx.font = 'bold 86px sans-serif'
             ctx.fillText(mood, 450, 746)
             ctx.font = 'bold 58px sans-serif'
             ctx.fillText(Math.floor(report.seconds / 3600) + ' 小时 ' + Math.floor(report.seconds / 60) % 60 + ' 分钟', 450, 885)
             ctx.font = '36px sans-serif'
             ctx.fillText('观影 ' + report.activeDays + ' 天   ·   ' + report.works + ' 部电影与剧集', 450, 993)
-            ctx.fillStyle = '#c8bbcf'
+            ctx.fillStyle = theme.getPropertyValue('--muted')
             ctx.font = '30px sans-serif'
             ctx.fillText(snapshot.source === 'demo' ? '演示数据' : '我的年度观影报告', 450, 1170)
             setReady(true)
