@@ -1,0 +1,88 @@
+:root {
+    color-scheme: dark;
+    --bg: #10101b;
+    --card: #1b1b2b;
+    --border: #343346;
+    --text: #fcfaff;
+    --muted: #b0aec6;
+    --accent: #ffac7d;
+    --hot: #ff795f;
+    --track: #494261;
+    font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body { background: var(--bg) }
+button, select, input { font: inherit; color: inherit; border: none; border-radius: 10px }
+button, select { cursor: pointer; background: transparent; font-size: 14px }
+button, .row, h2, nav, .brand, .tools, .switch, .tabs, .foot, .private, .manage, li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+button { justify-content: center; min-height: 40px; padding: 0 14px; color: var(--muted); font-weight: 600 }
+button:hover, select:hover { background: #ffffff0d; color: var(--text) }
+button:disabled { opacity: .6; cursor: wait }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+svg { width: 18px; height: 18px; flex: none }
+small, footer, .foot { color: var(--muted); font-size: 13px; line-height: 1.7 }
+#root:has(header) {
+    width: min(100%, 490px);
+    margin-inline: auto;
+    container-type: inline-size;
+}
+nav, main { width: 93%; margin: auto }
+header { border-bottom: 1px solid #ffffff12 }
+nav { min-height: 70px; justify-content: space-between; position: relative; flex-wrap: wrap; padding: 15px 0 }
+.brand { font-size: 17px; gap: 3px; letter-spacing: -.7px }
+.brand svg { width: 24px; height: 31px; margin-right: 4px }
+.brand svg, .brand span, h2 svg, .insight b, .metrics svg, .foot svg, .private svg { color: var(--accent) }
+.switch, .tabs { border-radius: 12px; background: var(--card); padding: 4px; gap: 2px }
+.switch { order: 3; width: 100%; margin-top: 8px }
+.switch button { padding: 0 10px; flex: 1 }
+.switch button[aria-pressed=true], .tabs button[aria-pressed=true] { background: var(--border); color: var(--text); box-shadow: 0 1px 4px #0002 }
+.switch button[aria-pressed=true] svg { color: var(--accent) }
+.tools { gap: 2px }
+.tools small { margin-right: 5px; font-size: 11px }
+@container (max-width: 348px) {
+    .tools small { position: absolute; top: 48px; left: 31px }
+}
+.tools button { width: 34px; padding: 0 }
+.tools svg { width: 20px; height: 20px }
+.picker { position: relative }
+select, input { min-height: 42px; border: 1px solid var(--border); padding: 0 14px; background: var(--card) }
+.picker select { appearance: none; min-height: 38px; padding: 0 25px 0 9px; font-size: 13px }
+option { background: var(--bg) }
+.picker svg { position: absolute; top: 11px; right: 7px; width: 16px; height: 16px; pointer-events: none }
+main { padding: 16px 0 }
+section, dialog, form { padding: 18px; background: var(--card); border-radius: 22px; border: 1px solid #ffffff0e }
+h1 { font-size: 22px; margin: 22px 0 0; letter-spacing: 1px; margin-top: 18px }
+.primary { background: linear-gradient(115deg, #ffb475, #ff896c); color: #2a1720; font-weight: 700; min-height: 42px; padding: 0 15px; border-radius: 13px; font-size: 13px }
+.primary:hover { background: #ffbc96; color: #2a1720 }
+h2 { margin: 0; font-size: 18px; min-height: 42px }
+h2 svg { width: 22px; height: 22px }
+.manage { flex-wrap: wrap; gap: 15px; margin-bottom: 22px }
+.manage small { width: 100% }
+.manage button:not(.primary) { border: 1px solid var(--border) }
+.notice, [role=alert] { color: var(--accent) }
+.empty, .login { display: grid; align-content: center; justify-items: center; gap: 20px; min-height: 60vh }
+.empty svg { color: var(--accent); height: 40px; width: 40px }
+.login { min-height: 100svh; width: 100%; background: linear-gradient(#10101b66,#10101bd9),url('./dusk.svg') center/cover }
+form { display: grid; width: min(400px,92vw); gap: 20px }
+form h1 { font-size: 22px }
+label { font-size: 14px; color: var(--muted) }
+input { display: block; width: 100%; background: var(--bg); margin-top: 8px; color: var(--text) }
+.confirm { display: flex; gap: 8px; align-items: center; cursor: pointer }
+.confirm input { width: 18px; margin: 0; accent-color: var(--accent) }
+.foot, small, footer { font-size: 12px }
+@media (min-width: 641px) {
+    nav, main { width: 100% }
+    nav { padding: 8px 0; min-height: 111px; row-gap: 0 }
+}
+@media (max-height: 720px) {
+    nav { min-height: 56px; padding: 4px 0; gap: 14px 4px }
+    .tools small { top: 36px }
+    .switch { margin: 0 }
+    .switch button { min-height: 34px }
+}

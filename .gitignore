@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env*
+!.env.example
+data/
+run/
+.wrangler/
+*.db
+*.sqlite
+*.log
+*.tsbuildinfo
+**/bin/
+**/obj/
+artifacts/
+.wrapped-keys/

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net6.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <Version>1.1.0</Version>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="Emby.Wrapped.Tests" />
+        <PackageReference Include="MediaBrowser.Server.Core" Version="4.10.0.24-beta2" />
+        <EmbeddedResource Include="obj/portal/index.html" LogicalName="portal.html" />
+        <EmbeddedResource Include="obj/portal/public.pem" LogicalName="public.pem" />
+        <EmbeddedResource Include="menu.html" LogicalName="Emby.Wrapped.menu.html" />
+        <EmbeddedResource Include="obj/portal/menu.js" LogicalName="Emby.Wrapped.menu.js" />
+    </ItemGroup>
+</Project>

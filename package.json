@@ -1,0 +1,40 @@
+{
+    "name": "emby-wrapped",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=24.11"
+    },
+    "packageManager": "pnpm@9.9.0",
+    "scripts": {
+        "build": "tsc --noEmit && vite build apps/portal --outDir ../../dist --emptyOutDir",
+        "build:plugin": "tsc --noEmit && node scripts/build-release.ts plugin && dotnet build plugins/emby -c Release -o artifacts/plugin",
+        "build:pack": "tsc --noEmit && node scripts/build-release.ts pack",
+        "build:release": "pnpm build:plugin && node scripts/build-release.ts pack 2024 1.0.0 && node scripts/build-release.ts pack 2025 1.0.0 && node scripts/build-release.ts pack 2026 1.0.0",
+        "test:plugin": "dotnet run --project tests/plugin",
+        "export:snapshots": "node --env-file-if-exists=.env scripts/export-snapshots.ts",
+        "start": "node --env-file-if-exists=.env apps/server/main.ts",
+        "dev": "pnpm build && pnpm start",
+        "test": "node --test tests/*.test.ts",
+        "import:d1": "node scripts/import-d1.ts",
+        "import:emby": "node --env-file-if-exists=.env scripts/import-emby.ts"
+    },
+    "dependencies": {
+        "@fastify/cookie": "^11.0.2",
+        "@fastify/rate-limit": "^10.3.0",
+        "@fastify/static": "^8.2.0",
+        "fastify": "^5.6.2",
+        "lucide-react": "^0.553.0",
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0"
+    },
+    "devDependencies": {
+        "@types/node": "^24.10.0",
+        "@types/react": "^19.2.0",
+        "@types/react-dom": "^19.2.0",
+        "fflate": "0.8.3",
+        "playwright-core": "^1.56.1",
+        "typescript": "~5.9.3",
+        "vite": "^7.2.2"
+    }
+}

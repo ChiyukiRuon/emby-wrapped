@@ -1,0 +1,12 @@
+.plugin {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+.plugin iframe { width: 100%; border: none; flex: 1; min-height: 0 }
+.plugin .notice { margin: 4px; font-size: 13px }

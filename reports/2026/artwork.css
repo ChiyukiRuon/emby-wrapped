@@ -1,0 +1,152 @@
+/* The full-window artwork sits outside the portrait report's sizing container. */
+#root:has(.story) { position: relative; z-index: 1 }
+.surround {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    isolation: isolate;
+    background: #0b0b15;
+}
+.chapter section:has(.backdrop) { isolation: isolate; position: relative; overflow: hidden }
+.backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none }
+.backdrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: .65;
+    filter: blur(12px);
+    transform: scale(1.14);
+    transition: opacity 250ms ease;
+}
+@starting-style {
+    .backdrop img { opacity: 0 }
+}
+.chapter .backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(165deg,#100e1de0,#141024a8 50%,#0f0e1ee8);
+}
+.surround .backdrop img { filter: blur(34px); opacity: .38 }
+.surround::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center,#100d1b40 15%,#0b0b1694 85%), linear-gradient(#0b0b16ad, transparent 25% 75%, #0b0b16b8);
+}
+.wall {
+    position: absolute;
+    inset: -25% -12%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.2vw;
+    transform: rotate(-12deg);
+}
+.wall > div { display: flex; flex-direction: column; gap: 1.2vw }
+.wall > div:nth-child(even) { margin-top: -12vw }
+.wall img {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    border-radius: 1vw;
+    opacity: .24;
+    transition: opacity 250ms ease;
+}
+.wall img.lit { opacity: .58 }
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+    .wall > div { animation: drift 32s ease-in-out infinite alternate }
+    .wall > div:nth-child(even) { animation-direction: alternate-reverse }
+    .surround[data-paused=true] .wall > div { animation-play-state: paused }
+}
+@keyframes drift {
+    from { transform: translateY(-8vw) }
+    to { transform: translateY(0) }
+}
+@media (max-width: 640px) {
+    .wall { display: none }
+}
+.chapter .illustrated { background: #171421 }
+.illustrated .heroCopy { padding: clamp(18px, 5cqh, 44px) 6% 0; flex: none }
+.illustrated .backdrop::after { background: linear-gradient(#111020eb, #0e0c1b63 55%, #10101bec) }
+.illustrated .metrics { background: #100f1b8c }
+.illustrated .private { font-size: 13px }
+.reel { flex: 1; display: flex; flex-direction: column; margin: 12px 0 6px }
+.covers {
+    /* A definite flex basis lets the images resolve cqh against the available height. */
+    flex: 1 1 0px;
+    min-height: 120px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    container-type: size;
+}
+.covers button {
+    padding: 0;
+    position: absolute;
+    min-height: 0;
+    background: transparent;
+    transition: transform 250ms cubic-bezier(.23,1,.32,1), opacity 200ms ease;
+}
+.covers img {
+    max-width: 47cqw;
+    max-height: 91cqh;
+    border-radius: 10px;
+    border: 1px solid #fff3;
+    box-shadow: 0 12px 32px #05030c80;
+}
+.covers .front { z-index: 2 }
+.covers .away { opacity: 0; transform: scale(.7) }
+.covers .left, .covers .right { z-index: 1; opacity: .66 }
+.covers .left { transform: translateX(-85%) scale(.78) rotate(-10deg) }
+.covers .right { transform: translateX(85%) scale(.78) rotate(10deg) }
+@media (hover: hover) and (pointer: fine) {
+    .covers button:hover { opacity: 1 }
+}
+.caption { display: flex; align-items: center; justify-content: center; padding: 4px 5% 0 }
+.caption button { padding: 0 8px; min-width: 0; gap: 3px; color: var(--text) }
+.caption button + button { flex: none; color: var(--accent); width: 40px }
+.caption span, .favorite span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.caption svg, .ranking button svg { width: 15px }
+.ranking li button, .favorite {
+    width: 100%;
+    padding: 5px 6px;
+    text-align: left;
+    color: var(--text);
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 500;
+    gap: 9px;
+}
+.ranking li button.chosen { background: #ffffff13 }
+.ranking li img, .favorite img { width: 30px; height: 45px; object-fit: cover; border-radius: 4px }
+.ranking li small, .favorite small { font-size: 12px; color: #e2dcec }
+.ranking li b { font-weight: 700 }
+.ranking li svg, .favorite svg { color: var(--accent) }
+.favorite { margin-top: 16px; background: #ffffff10 }
+.favorite:hover { background: #ffffff20 }
+.favorite span { flex: 1 }
+.favorite small { display: block }
+.chapter .timeline:has(.favorite) .bars { height: clamp(112px, 30cqh, 250px) }
+.detail { padding: 0; width: min(86vw, 42dvh, 380px); max-height: 90dvh; overflow: auto }
+.detailInner { padding: 18px; overflow-wrap: anywhere }
+.detail img { width: 100%; max-height: 60dvh; object-fit: contain; display: block; margin-bottom: 16px; border-radius: 12px }
+.detail h2 { line-height: 1.4; margin-right: 22px }
+.detail p { font-size: 14px; color: var(--accent); margin: 4px 0 0 }
+.dismiss { position: absolute; top: 8px; right: 8px; width: 40px; color: white; background: #141323d9; border-radius: 50% }
+@container chapter (max-height: 540px) {
+    .illustrated h1 { margin-top: 8px }
+    .illustrated .time { margin-bottom: 8px }
+    .illustrated .heroCopy { padding-top: 16px }
+    .reel { margin: 4px 0 }
+    .ranking li img { width: 24px; height: 36px }
+    .favorite { margin-top: 10px }
+}
+@container chapter (max-height: 440px) {
+    .covers { min-height: 90px }
+    .chapter .timeline:has(.favorite) .bars { height: 102px }
+    .timeline .foot { margin-top: 10px; padding-top: 10px }
+}
+@media (prefers-reduced-motion: reduce) {
+    .backdrop img, .wall img, .covers button { transition: none }
+}

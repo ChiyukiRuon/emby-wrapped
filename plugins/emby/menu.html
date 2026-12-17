@@ -1,0 +1,85 @@
+<div data-role="page" class="page type-interior pluginConfigurationPage page-windowScroll"
+    data-controller="__plugin/EmbyWrappedAdminJs" data-require="emby-button,emby-input,emby-select">
+    <div data-role="content">
+        <div class="content-primary wrappedSettings">
+            <style>
+                .wrappedSettings { max-width: 47em; padding-bottom: 3em }
+                .wrappedSettings .wrapRow { display: flex; gap: .75em; flex-wrap: wrap; align-items: center }
+                .wrappedSettings .wrapRow > * { margin: 0 }
+                .wrappedSettings section { border-top: 1px solid #8885; margin-top: 1.6em; padding-top: 1.2em }
+                .wrappedSettings h3 { margin: 0 0 .8em }
+                .wrappedSettings p { line-height: 1.55; margin: .65em 0; opacity: .8 }
+                .wrappedSettings .wrapFields { display: flex; flex-wrap: wrap; gap: 1em; margin-bottom: 1em }
+                .wrappedSettings .wrapFields > label { flex: 1 1 14em; min-width: 0 }
+                .wrappedSettings input:not([type=checkbox]), .wrappedSettings select { width: 100%; box-sizing: border-box; margin-top: .4em }
+                .wrappedSettings a { display: inline-block; padding: .5em 0; text-decoration: underline; text-underline-offset: .22em }
+                .wrappedSettings [hidden] { display: none !important }
+                .wrappedSettings [role=alert] { color: #f07756; opacity: 1 }
+                .wrappedSettings .wrapCheck { display: block; margin: .9em 0 }
+                .wrappedSettings .wrapCheck input { width: 1.1em; height: 1.1em; vertical-align: middle }
+                .wrappedSettings .wrapUpload { display: block; margin-top: 1.2em }
+            </style>
+            <h2>年度报告设置</h2>
+            <div class="wrapRow">
+                <label style="min-width: 9em">统计年份
+                    <select is="emby-select" data-year aria-label="统计年份" disabled></select>
+                </label>
+                <span data-summary></span>
+            </div>
+            <div class="wrapRow" data-published hidden>
+                <a data-personal class="button-link" target="_blank" rel="noopener noreferrer">查看个人报告</a>
+                <a data-server class="button-link" target="_blank" rel="noopener noreferrer">查看服务器报告</a>
+            </div>
+            <p role="status" aria-live="polite">正在读取设置…</p>
+            <p role="alert"></p>
+            <section>
+                <h3>年度资源包</h3>
+                <form data-install>
+                    <div class="wrapFields">
+                        <label>GitHub 仓库<input is="emby-input" data-repo required placeholder="owner/repository" /></label>
+                        <label>资源包版本<input is="emby-input" data-version required placeholder="1.0.0" pattern="[0-9]+[.][0-9]+[.][0-9]+" /></label>
+                    </div>
+                    <button is="emby-button" type="submit" class="raised">从 GitHub Releases 下载并启用</button>
+                </form>
+                <label class="wrapUpload">或导入签名 ZIP 并启用（最大 8 MiB）
+                    <input type="file" accept=".zip" />
+                </label>
+                <div class="wrapRow" data-versions hidden>
+                    <label>已安装版本<select is="emby-select" aria-label="已安装版本" data-installed></select></label>
+                    <button is="emby-button" type="button" class="raised" data-activate>启用所选版本</button>
+                </div>
+                <p>切换版本会同时更新该年草稿和已发布报告的样式，保留原有统计数据。</p>
+            </section>
+            <section>
+                <h3>生成与发布</h3>
+                <p data-draft-status></p>
+                <label class="wrapCheck" hidden><input type="checkbox" data-complete /> 已核实全年数据完整</label>
+                <div class="wrapRow">
+                    <button is="emby-button" type="button" class="raised" data-generate disabled>生成草稿</button>
+                    <button is="emby-button" type="button" class="raised button-submit" data-publish hidden>发布草稿</button>
+                </div>
+                <div class="wrapRow" data-draft hidden>
+                    <a data-personal class="button-link" target="_blank" rel="noopener noreferrer">预览个人草稿</a>
+                    <a data-server class="button-link" target="_blank" rel="noopener noreferrer">预览服务器草稿</a>
+                </div>
+            </section>
+            <section>
+                <h3>定时发布</h3>
+                <form data-schedule>
+                    <p data-status></p>
+                    <p data-hint></p>
+                    <div class="wrapFields">
+                        <label>发布时间（<span data-zone></span>）
+                            <input is="emby-input" type="datetime-local" required disabled />
+                        </label>
+                    </div>
+                    <div class="wrapRow">
+                        <button is="emby-button" type="submit" class="raised button-submit" disabled>保存定时发布</button>
+                        <button is="emby-button" type="button" class="raised" data-cancel hidden>取消定时发布</button>
+                        <button is="emby-button" type="button" class="raised" data-refresh>刷新发布状态</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+</div>

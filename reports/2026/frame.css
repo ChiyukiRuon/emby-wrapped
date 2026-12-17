@@ -1,0 +1,3 @@
+#root:has(.story) {
+    grid-template-rows: minmax(0, 1fr);
+}
